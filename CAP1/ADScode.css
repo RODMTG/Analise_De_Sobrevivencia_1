@@ -1,0 +1,12 @@
+.reveal .slide-logo {
+  width: 75px !important;
+  height: 75px !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  position: absolute !important;
+}
+
+.texto-menor {
+  font-size: 80% !important; /* ou 14px, ou 0.9em, etc. */
+}

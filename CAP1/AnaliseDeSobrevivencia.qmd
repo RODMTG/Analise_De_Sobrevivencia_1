@@ -1,0 +1,228 @@
+---
+title: "Análise De Sobrevivência"
+author: "Rodrigo Marreiros Tavares Graim"
+format: 
+  revealjs:
+    logo: Brasao-UFPA-preto.png
+    theme: solarized
+    css: ADScode.css
+    slide-number: true
+    progress: true
+    transition: slide
+    options:
+      fragments: true
+      slideNumber: true
+editor: visual
+workingdirectory:
+---
+
+## O que é?
+
+Análise de sobrevivência é um ramo da estatística que tem como objetivo estudar o tempo de duração esperado até a ocorrência de um ou mais eventos
+
+![Fonte: Medium](Survival_Analysis_Medium.png)
+
+## Variável Resposta: Tempo de Falha
+
+Em análise de sobrevivência, a variável resposta é, geralmente, o **tempo até a ocorrência de um evento de interesse**.
+
+<br> Para definir o tempo de falha, é fundamental caracterizar **três elementos**: <br>
+
+::: {.incremental .texto-menor}
+-   **Tempo inicial** (origem do estudo)
+-   **Escala de medida** (tempo cronológico)
+-   **Evento de interesse** (falha)
+:::
+
+## Censura
+
+Quando há uma interrupção no acompanhamento da observação. Isto é, **a observação parcial da resposta** <br>
+
+Tipos de censura:
+
+::: {.incremental .texto-menor}
+-   **Tipo I** (O evento não ocorreu até o final do experimento)
+-   **Tipo II** (Quando o experimento é interrompido após determinado número de eventos observados)
+-   **Tipo Aleatório** (Quando o indivíduo tem seu próprio tempo de censura, de forma não controlada)
+:::
+
+## Censura
+
+![Fonte: Colosimo, 2006](Tipos_Censura.png)
+
+## Censura
+
+O tempo de registro do evento também é importante, o que vai determinar a posição da censura quanto ao tempo. Sendo assim, a censura pode ser:
+
+::: {.incremental .texto-menor}
+-   **Censura à direita** (Quando o tempo até a falha é superior ao tempo registrado)
+-   **Censura à esquerda** (Quando o tempo registrado é maior do que o tempo de falha)
+-   **Censura intervalar** (Quando a falha de interesse ocorreu dentro de um determinado intervalo de tempo)
+:::
+
+## Mecanismo de censura
+
+Seja T representando o tempo de falha de um indivíduo e C representando o tempo de censura (ambas variáveis independentes), temos:
+
+$$
+t = min(T,C)
+$$
+
+<br>
+
+::: {.incremental .texto-menor}
+-   Interpretação: **t é o tempo observado**, seja ele o tempo de Falha ou de Censura, o que ocorrer primeiro. Para isso, usa-se o mínimo de um vetor aleatório bidimensional que representa conjuntamente T e C.
+:::
+
+## Mecanismo de censura aleatória
+
+Além disso, temos:
+
+$$
+\delta = 
+    \begin{cases}
+      1, & T \le C\\
+      0, & T \gt C 
+    \end{cases}
+$$
+
+::: {.incremental .texto-menor}
+-   Interpretação: $\delta$ (delta) é uma variável indicadora, isto é, **uma variável binária que determina se o evento foi observado (1) ou não (0)**.
+:::
+
+## Representação dos Dados de Sobrevivência
+
+Os dados de sobrevivência para o indivíduo $i (i = 1,··· ,n)$, são representados pelo par $(t_i, δ_i)$.
+
+::: {.incremental .texto-menor}
+-   Na presença de covariáveis medidas no i-ésimo indivíduo tais como $x_i$ = (sexo, idade, tratamento recebido), os dados ficam representados por $(t_i, δ_i, x_i)$
+
+-   No caso especial de dados de sobrevivência intervalar tem-se, ainda, a representação $(l_i, u_i,δ_i, x_i)$ em que $l_i e u_i$ são, respectivamente, o limite inferior e superior do intervalo
+:::
+
+## Função de Sobrevivência
+
+A função de sobrevivência é definida como a probabilidade de uma observação a probabilidade de uma observação sobreviver ao tempo $t$. Em termos probabilísticos isto é escrito como:
+
+$$ S(t) = P(T \ge t) $$
+
+::: {.incremental .texto-menor}
+Além disso, temos a função acumulada que define a probabilidade de uma observação não sobreviver:
+
+$$ F(t) = 1 - S(t) $$
+:::
+
+## Função de taxa de falha
+
+A probabilidade de falha em um intervalo de tempo pode ser expressa como:
+
+$$ S(t_1) - S(t_2) $$
+
+::: {.incremental .texto-menor}
+-   Que é o número de indivíduos que falharam entre $t_2$ e $t_1$.
+
+-   Exemplo: 10 Pacientes sobreviveram até $t_1$ e 9 sobreviveram até $t_2$. Sabendo que, cronológicamente, $t_2$ se passa depois de $t_1$, isto significa que **1 paciente** apresentou a falha (morte) entre o tempo $t_1$ e $t_2$
+:::
+
+## Função de taxa de falha
+
+Assim, a taxa de falha em tal intervalo é dada por:
+
+$$
+\frac
+  {S(t_1) - S(t_2)}
+  {(t_2 - t_1)S(t_1)}
+$$
+
+::: {.incremental .texto-menor}
+-   O termo $(t_1 - t_2)S(t_1)$ representa a exposição total ao risco durante o intervalo. Onde $(t_1 - t_2)$ é o comprimento do intervalo e $S(t_1)$ são o número de sobreviventes no início do intervalo
+
+-   A fração representa, então, a taxa média de falha por unidade de tempo por indivíduo exposto
+:::
+
+## Função de taxa de falha: Intervalo redefinido
+
+Redefinindo o intervalo como $[t, t+\Delta)$, temos:
+
+$$
+\lambda(t)=
+  \frac
+    {S(t) - S(t+\Delta)}
+    {\Delta t \ S(t)}
+$$
+
+::: {.incremental .texto-menor}
+-   Assumindo uma $\Delta t$ muito pequeno, o tempo de falha é instantâneo
+
+-   $$
+    \lambda(t) =
+     \lim_{\Delta\to 0}  
+       \frac
+         {P(t \le T \le t + \Delta t \ | \ T \ge t )}
+         {\Delta t}
+    $$
+:::
+
+## Função de taxa de falha acumulada
+
+A função de taxa de falha acumulada, Λ(t), não tem uma interpretação direta mas pode ser útil na avaliação da função de maior interesse que é a de taxa de falha, λ(t)
+
+$$
+\Lambda (t)=  \int_{0}^{t} \lambda (u) \,du 
+$$
+
+## Vida média residual
+
+$$
+\Lambda (t)=  \int_{0}^{\infty} S(t)\ dt
+$$
+
+A vida média residual é definida condicional a um certo tempo de vida $t$. Ou seja, para indivíduos com idade $t$ esta quantidade mede o tempo médio restante de vida.
+
+$$
+vmr(r) = \frac{\int_{t}^{\infty} (u - t) f(u)du}
+              {S(t)}
+            = \frac{\int_{t}^{\infty} S(u) du}
+                     {S(t)}
+$$
+
+## Relações entre as funções
+
+::: {.incremental .texto-menor}
+-   $$ \lambda = \frac{f(t)}
+                      {S(t)} = - \frac{d}
+                                      {dt}\left(log \ S(t)\right)
+    $$
+
+-   $$ 
+    \Lambda = \int_{0}^{t} \lambda(u)du = - log\ S(t)
+    $$
+
+-   $$
+    S(t) =exp\left\{-\Lambda(t)\right\} 
+    = exp\left\{ -\int_{0}^{t} \lambda(u) du \right\}
+    $$
+
+-   $$ 
+    S(t) = \frac{vmr(0)}{vmr(t)} exp \left\{ -\int_{0}^{t} \frac{du}{vmr(u)}\right\}
+    $$
+
+-   $$
+    \lambda(t) = \left( \frac{d \ vmr(t)}{dt} +1 \right) /  \ vmr(t)
+    $$
+:::
+
+```{r, eval=FALSE, echo=FALSE, include=FALSE}
+
+install.packages("survival")
+library(survival)
+
+tempos <- c(1,2,3,3,5,5,16,16,16,16,16,16,16,1,1,1,1,4,5,7,8,10,10,12,16,16,16)
+cens <- c(0,0,1,1,0,0,0,0,0,0,0,0,0,1,1,1,0,0,1,1,1,0,0,0,0,0,0)
+grupos <- c(rep(1,13),rep(2,14))
+
+ekm <- survfit(Surv(tempos,cens)~grupos)
+summary(ekm)
+
+colon #vem da biblioteca survival
+```
